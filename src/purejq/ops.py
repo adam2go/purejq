@@ -53,7 +53,14 @@ def _rank(v):
         return 1
     if v is True:
         return 2
-    return _RANKS[type(v)]
+    # Keep the exact lookup for builtins, but accept subclasses as type_name does.
+    try:
+        return _RANKS[type(v)]
+    except KeyError:
+        for cls, rank in _RANKS.items():
+            if isinstance(v, cls):
+                return rank
+    raise JqError("Unknown value type: %r" % (v,))
 
 
 def jq_cmp(a, b):
